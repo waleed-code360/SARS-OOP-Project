@@ -1,8 +1,19 @@
 
 #include <iostream>
+#include <string>
+#include "../include/BookingManager.h"
 #include "../include/Room.h"
 
 int main() {
+    BookingManager bookingManager;
+    std::string reason;
+    if (!bookingManager.loadBookings(reason)) {
+        std::cerr << "Could not load saved bookings: " << reason << "\n";
+    } else {
+        std::cout << "Loaded " << bookingManager.getLectures().size()
+                  << " saved lecture(s)\n";
+    }
+
     // Create a Room object
     Room labA("LAB A", 65);
 

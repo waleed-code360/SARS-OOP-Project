@@ -1,4 +1,5 @@
 #include "../include/BookingManager.h"
+#include "../include/FileManager.h"
 
 namespace {
 bool isDigits(const std::string& value, std::size_t start, std::size_t count) {
@@ -147,4 +148,62 @@ bool BookingManager::rescheduleLecture(int lectureId,
 
 const std::vector<Lecture>& BookingManager::getLectures() const {
     return lectures;
+}
+
+bool BookingManager::saveBookings(std::string& reason,
+                                  const std::string& filePath) const {
+    FileManager fileManager(filePath);
+    return fileManager.saveLectures(lectures, reason);
+}
+
+bool BookingManager::loadBookings(std::string& reason,
+                                  const std::string& filePath) {
+    FileManager fileManager(filePath);
+    std::vector<Lecture> loadedLectures;
+    if (!fileManager.loadLectures(loadedLectures, reason)) {
+        return false;
+    }
+
+    for (std::size_t currentIndex = 0;
+         currentIndex < loadedLectures.size(); ++currentIndex) {
+        const Lecture& current = loadedLectures[currentIndex];
+        if (!isValidDate(current.getDate()) ||
+            !isValidTime(current.getStartTime()) ||
+            !isValidTime(current.getEndTime()) ||
+            current.getStartTime() >= current.getEndTime()) {
+            reason = "Saved lecture " + std::to_string(current.getId()) +
+                     " has an invalid date or time.";
+            return false;
+        }
+
+        for (std::size_t previousIndex = 0;
+             previousIndex < currentIndex; ++previousIndex) {
+            const Lecture& previous = loadedLectures[previousIndex];
+            if (current.getId() == previous.getId()) {
+                reason = "Saved timetable contains duplicate lecture IDs.";
+                return false;
+            }
+            if (current.getDate() != previous.getDate() ||
+                !timesOverlap(current, previous)) {
+                continue;
+            }
+
+            if (current.getRoomName() == previous.getRoomName()) {
+                reason = "Saved timetable contains an overlapping room booking.";
+                return false;
+            }
+            if (current.getTeacherId() == previous.getTeacherId()) {
+                reason = "Saved timetable contains an overlapping teacher booking.";
+                return false;
+            }
+            if (current.getSectionId() == previous.getSectionId()) {
+                reason = "Saved timetable contains an overlapping section booking.";
+                return false;
+            }
+        }
+    }
+
+    lectures = loadedLectures;
+    reason.clear();
+    return true;
 }

@@ -19,6 +19,12 @@ public:
     bool rescheduleLecture(int lectureId, const Lecture& updatedLecture,
                            const Section& section, const Room& room,
                            std::string& reason);
+    bool saveBookings(
+        std::string& reason,
+        const std::string& filePath = "data/lecture_bookings.txt") const;
+    bool loadBookings(
+        std::string& reason,
+        const std::string& filePath = "data/lecture_bookings.txt");
 
     const std::vector<Lecture>& getLectures() const;
 };
