@@ -11,12 +11,14 @@ private:
     std::string date;
     std::string startTime;
     std::string endTime;
+    std::string sessionType;
 
 public:
     Lecture(int lectureId, std::string lectureSubject, int lectureTeacherId,
             int lectureSectionId, std::string lectureRoomName,
             std::string lectureDate, std::string lectureStartTime,
-            std::string lectureEndTime);
+            std::string lectureEndTime,
+            std::string lectureSessionType = "Theory");
 
     int getId() const;
     std::string getSubject() const;
@@ -26,4 +28,5 @@ public:
     std::string getDate() const;
     std::string getStartTime() const;
     std::string getEndTime() const;
+    std::string getSessionType() const;
 };

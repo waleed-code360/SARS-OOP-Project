@@ -15,28 +15,25 @@ set(CROW_ENABLE_SSL OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     asio
     GIT_REPOSITORY https://github.com/chriskohlhoff/asio.git
-    GIT_TAG asio-1-30-2
-    GIT_SHALLOW TRUE
+    GIT_TAG 12e0ce9e0500bf0f247dbd1ae894272656456079
 )
-FetchContent_GetProperties(asio)
-if(NOT asio_POPULATED)
-    FetchContent_Populate(asio)
-endif()
+FetchContent_MakeAvailable(asio)
 set(ASIO_INCLUDE_DIR "${asio_SOURCE_DIR}/asio/include" CACHE PATH
     "Standalone Asio include directory" FORCE)
 
 FetchContent_Declare(
     crow
     GIT_REPOSITORY https://github.com/CrowCpp/Crow.git
-    GIT_TAG v1.2.1
-    GIT_SHALLOW TRUE
+    GIT_TAG 575146274a8f1d8b7a455b71566325d5b15699ad
 )
 FetchContent_MakeAvailable(crow)
 
 add_library(sars_backend
     backend/src/BookingManager.cpp
+    backend/src/AuthManager.cpp
     backend/src/FileManager.cpp
     backend/src/Lecture.cpp
+    backend/src/ScheduleAdvisor.cpp
     backend/src/Room.cpp
     backend/src/Section.cpp
     backend/src/Teacher.cpp
@@ -62,3 +59,11 @@ target_link_libraries(file_manager_tests PRIVATE sars_backend)
 enable_testing()
 add_test(NAME booking_manager_tests COMMAND booking_manager_tests)
 add_test(NAME file_manager_tests COMMAND file_manager_tests)
+
+add_executable(advanced_features_tests backend/tests/AdvancedFeaturesTest.cpp)
+target_link_libraries(advanced_features_tests PRIVATE sars_backend)
+add_test(NAME advanced_features_tests COMMAND advanced_features_tests)
+
+add_executable(auth_manager_tests backend/tests/AuthManagerTest.cpp)
+target_link_libraries(auth_manager_tests PRIVATE sars_backend)
+add_test(NAME auth_manager_tests COMMAND auth_manager_tests)

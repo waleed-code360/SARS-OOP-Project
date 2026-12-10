@@ -8,12 +8,179 @@
 </head>
 <body>
     <main class="page">
-        <h1>SARS - University Timetable and Smart Room Reservation System</h1>
-        <p>Check whether this webpage can reach the C++ backend.</p>
-        <button id="check-connection" type="button">Check Connection</button>
-        <p id="connection-status" role="status" aria-live="polite">
-            Connection has not been checked.
-        </p>
+        <header class="page-header">
+            <p class="eyebrow">University scheduling</p>
+            <h1>SARS</h1>
+            <p>University Timetable and Smart Room Reservation System</p>
+            <p class="muted">C++ OOP scheduling engine · Interactive demo</p>
+            <p id="connection-status" class="status" role="status" aria-live="polite">
+                Connecting to the C++ backend...
+            </p>
+        </header>
+
+        <section class="panel login-panel" id="login-panel">
+            <h2>Sign in to SARS</h2>
+            <p class="muted">Select your university demo account. Each account has its own permissions.</p>
+            <form id="login-form" class="form-grid">
+                <label>
+                    Account
+                    <select id="login-username" required>
+                        <option value="teacher101">Teacher · Dr. Ada Lovelace</option>
+                        <option value="teacher102">Teacher · Dr. Alan Turing</option>
+                        <option value="teacher103">Teacher · Prof. Grace Hopper</option>
+                        <option value="student1">Student · CS-A</option>
+                        <option value="student2">Student · CS-B</option>
+                        <option value="student3">Student · CS-C</option>
+                    </select>
+                </label>
+                <label>
+                    Password
+                    <input id="login-password" type="password" autocomplete="current-password" required>
+                </label>
+                <button type="submit">Sign In</button>
+            </form>
+            <p class="muted">Demo passwords are shown only in the terminal when the C++ server starts.</p>
+            <p id="login-error" class="login-error" role="alert"></p>
+        </section>
+
+        <div id="authenticated-view" hidden>
+            <section class="panel account-bar">
+                <div>
+                    <h2 id="dashboard-title">Dashboard</h2>
+                    <p class="muted" id="account-description"></p>
+                </div>
+                <button type="button" id="logout-button" class="button-secondary">Sign Out</button>
+            </section>
+
+        <section class="panel">
+            <h2>Section timetable</h2>
+            <form id="timetable-form" class="inline-form">
+                <label>
+                    Student section
+                    <select id="timetable-section" required></select>
+                </label>
+                <button type="submit">View Timetable</button>
+            </form>
+            <div id="timetable-results" class="table-wrap">
+                <p class="muted">Choose a section to view its lectures.</p>
+            </div>
+        </section>
+
+        <div id="teacher-tools" hidden>
+        <section class="panel">
+            <h2>Check room availability</h2>
+            <form id="availability-form" class="form-grid">
+                <label>
+                    Date
+                    <input id="availability-date" type="date" required>
+                </label>
+                <label>
+                    Start time
+                    <input id="availability-start" type="time" required>
+                </label>
+                <label>
+                    End time
+                    <input id="availability-end" type="time" required>
+                </label>
+                <label>
+                    Session type
+                    <select id="availability-type">
+                        <option value="Theory">Theory lecture</option>
+                        <option value="Lab">Practical lab</option>
+                    </select>
+                </label>
+                <label>
+                    Number of students
+                    <input id="availability-count" type="number" min="1" value="30" required>
+                </label>
+                <button type="submit">Find Available Rooms</button>
+            </form>
+            <div id="availability-results" class="table-wrap"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Book a lecture</h2>
+            <form id="booking-form" class="form-grid">
+                <label>
+                    Subject
+                    <input id="booking-subject" type="text" maxlength="100" required>
+                </label>
+                <label>
+                    Session type
+                    <select id="booking-type">
+                        <option value="Theory">Theory lecture</option>
+                        <option value="Lab">Practical lab</option>
+                    </select>
+                </label>
+                <label>
+                    Teacher
+                    <select id="booking-teacher" required></select>
+                </label>
+                <label>
+                    Section
+                    <select id="booking-section" required></select>
+                </label>
+                <label>
+                    Room
+                    <select id="booking-room" required></select>
+                </label>
+                <label>
+                    Date
+                    <input id="booking-date" type="date" required>
+                </label>
+                <label>
+                    Start time
+                    <input id="booking-start" type="time" required>
+                </label>
+                <label>
+                    End time
+                    <input id="booking-end" type="time" required>
+                </label>
+                <button type="submit">Book Lecture</button>
+                <button id="suggest-button" class="button-secondary" type="button">Suggest Available Slots</button>
+            </form>
+            <p class="muted">Suggested slots check room capacity, lecture type, teacher, and section clashes in C++.</p>
+            <div id="suggestion-results" class="table-wrap"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Reschedule a lecture</h2>
+            <form id="reschedule-form" class="form-grid">
+                <label class="wide">
+                    Lecture
+                    <select id="reschedule-lecture" required></select>
+                </label>
+                <label>
+                    New room
+                    <select id="reschedule-room" required></select>
+                </label>
+                <label>
+                    New date
+                    <input id="reschedule-date" type="date" required>
+                </label>
+                <label>
+                    New start time
+                    <input id="reschedule-start" type="time" required>
+                </label>
+                <label>
+                    New end time
+                    <input id="reschedule-end" type="time" required>
+                </label>
+                <button type="submit">Reschedule Lecture</button>
+            </form>
+            <p class="muted">The subject, teacher, section, and session type stay the same.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Current bookings</h2>
+            <div id="bookings-results" class="table-wrap">
+                <p class="muted">Loading bookings...</p>
+            </div>
+        </section>
+
+        </div>
+        </div>
+        <p id="action-message" class="action-message" role="status" aria-live="polite"></p>
     </main>
     <script src="/js/app.js" defer></script>
 </body>

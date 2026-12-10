@@ -19,6 +19,9 @@ public:
     bool rescheduleLecture(int lectureId, const Lecture& updatedLecture,
                            const Section& section, const Room& room,
                            std::string& reason);
+    bool checkLectureAvailability(const Lecture& lecture,
+                                  const Section& section, const Room& room,
+                                  std::string& reason) const;
     bool saveBookings(
         std::string& reason,
         const std::string& filePath = "data/lecture_bookings.txt") const;

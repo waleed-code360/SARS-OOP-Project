@@ -69,6 +69,15 @@ bool BookingManager::canBook(const Lecture& lecture, const Section& section,
         reason = "Lecture room name does not match the supplied room.";
         return false;
     }
+    if (lecture.getSessionType() != "Theory" &&
+        lecture.getSessionType() != "Lab") {
+        reason = "Session type must be Theory or Lab.";
+        return false;
+    }
+    if (!room.canHost(lecture.getSessionType())) {
+        reason = "Room type is unsuitable for this session.";
+        return false;
+    }
     if (!room.canFit(section.getStudentCount())) {
         reason = "Room capacity is insufficient for the section.";
         return false;
@@ -146,6 +155,13 @@ bool BookingManager::rescheduleLecture(int lectureId,
     return true;
 }
 
+bool BookingManager::checkLectureAvailability(const Lecture& lecture,
+                                             const Section& section,
+                                             const Room& room,
+                                             std::string& reason) const {
+    return canBook(lecture, section, room, reason, 0, false);
+}
+
 const std::vector<Lecture>& BookingManager::getLectures() const {
     return lectures;
 }
@@ -167,6 +183,11 @@ bool BookingManager::loadBookings(std::string& reason,
     for (std::size_t currentIndex = 0;
          currentIndex < loadedLectures.size(); ++currentIndex) {
         const Lecture& current = loadedLectures[currentIndex];
+        if (current.getSessionType() != "Theory" &&
+            current.getSessionType() != "Lab") {
+            reason = "Saved lecture has an invalid session type.";
+            return false;
+        }
         if (!isValidDate(current.getDate()) ||
             !isValidTime(current.getStartTime()) ||
             !isValidTime(current.getEndTime()) ||

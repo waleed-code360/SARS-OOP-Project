@@ -14,14 +14,11 @@ int main() {
                   << " saved lecture(s)\n";
     }
 
-    // Create a Room object
     Room labA("LAB A", 65);
 
-    // Display room information
     std::cout << "Room: " << labA.getName() << "\n";
     std::cout << "Capacity: " << labA.getCapacity() << "\n";
 
-    // Test room capacity
     if (labA.canFit(58)) {
         std::cout << "58 students: Booking allowed\n";
     } else {

@@ -1,5 +1,7 @@
 #include "../include/FileManager.h"
 #include <filesystem>
+#include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -21,7 +23,8 @@ bool FileManager::saveLectures(const std::vector<Lecture>& lectures,
             containsLineBreak(lecture.getRoomName()) ||
             containsLineBreak(lecture.getDate()) ||
             containsLineBreak(lecture.getStartTime()) ||
-            containsLineBreak(lecture.getEndTime())) {
+            containsLineBreak(lecture.getEndTime()) ||
+            containsLineBreak(lecture.getSessionType())) {
             reason = "Lecture text fields cannot contain line breaks.";
             return false;
         }
@@ -38,9 +41,10 @@ bool FileManager::saveLectures(const std::vector<Lecture>& lectures,
         }
     }
 
-    std::ofstream output(filePath, std::ios::out | std::ios::trunc);
+    const std::filesystem::path temporaryPath = path.string() + ".tmp";
+    std::ofstream output(temporaryPath, std::ios::out | std::ios::trunc);
     if (!output.is_open()) {
-        reason = "Could not open booking file for writing: " + filePath;
+        reason = "Could not open temporary booking file for writing.";
         return false;
     }
 
@@ -52,12 +56,24 @@ bool FileManager::saveLectures(const std::vector<Lecture>& lectures,
                << std::quoted(lecture.getRoomName()) << ' '
                << std::quoted(lecture.getDate()) << ' '
                << std::quoted(lecture.getStartTime()) << ' '
-               << std::quoted(lecture.getEndTime()) << '\n';
+               << std::quoted(lecture.getEndTime()) << ' '
+               << std::quoted(lecture.getSessionType()) << '\n';
     }
 
     output.flush();
-    if (!output) {
-        reason = "Could not finish writing booking file: " + filePath;
+    const bool wroteSuccessfully = static_cast<bool>(output);
+    output.close();
+    if (!wroteSuccessfully || output.fail()) {
+        std::filesystem::remove(temporaryPath, fileError);
+        reason = "Could not finish writing temporary booking file.";
+        return false;
+    }
+
+    std::filesystem::rename(temporaryPath, path, fileError);
+    if (fileError) {
+        std::error_code cleanupError;
+        std::filesystem::remove(temporaryPath, cleanupError);
+        reason = "Could not replace booking file: " + fileError.message();
         return false;
     }
 
@@ -90,6 +106,11 @@ bool FileManager::loadLectures(std::vector<Lecture>& lectures,
     std::size_t lineNumber = 0;
     while (std::getline(input, line)) {
         ++lineNumber;
+        if (std::all_of(line.begin(), line.end(), [](unsigned char c) {
+                return std::isspace(c);
+            })) {
+            continue;
+        }
         std::istringstream row(line);
 
         int id;
@@ -100,28 +121,34 @@ bool FileManager::loadLectures(std::vector<Lecture>& lectures,
         std::string date;
         std::string startTime;
         std::string endTime;
+        std::string sessionType = "Theory";
 
         if (!(row >> id >> std::quoted(subject) >> teacherId >> sectionId >>
               std::quoted(roomName) >> std::quoted(date) >>
               std::quoted(startTime) >> std::quoted(endTime))) {
-            row >> std::ws;
-            if (row.eof()) {
-                continue;
-            }
             reason = "Malformed booking file at line " +
                      std::to_string(lineNumber) + ".";
             return false;
         }
 
         row >> std::ws;
-        if (!row.eof()) {
+        if (row.peek() != std::char_traits<char>::eof()) {
+            if (!(row >> std::quoted(sessionType))) {
+                reason = "Invalid session type at line " +
+                         std::to_string(lineNumber) + ".";
+                return false;
+            }
+            row >> std::ws;
+        }
+        if (row.peek() != std::char_traits<char>::eof()) {
             reason = "Unexpected extra data at line " +
                      std::to_string(lineNumber) + ".";
             return false;
         }
 
         loadedLectures.emplace_back(id, subject, teacherId, sectionId,
-                                    roomName, date, startTime, endTime);
+                                    roomName, date, startTime, endTime,
+                                    sessionType);
     }
 
     if (input.bad()) {
